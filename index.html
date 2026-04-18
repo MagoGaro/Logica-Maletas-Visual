@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejemplo Maletas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.js"></script>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            font-family: sans-serif;
+        }
+        canvas {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+</head>
+<body>
+    <script>
+        let cinta = Array(8).fill(null); 
+let colores = ['#33FF57', '#FF8333', '#800000','#F3FF33', '#3357FF'];
+let nombres = ['Verde', 'Naranja', 'Amarillo', 'Bordo', 'Azul'];
+let colorIndex = 0;
+let posActual = 0;
+let modoCirculo = 0;
+let pausado = false;
+let tiempoAcumulado = 0;
+
+function setup() {
+  createCanvas(600, 400);
+  textAlign(CENTER, CENTER);
+}
+
+function draw() {
+  background(240);
+  translate(width / 2, height / 2);
+  
+  let radio = 120;
+  
+  if (!pausado && modoCirculo > 0) {
+    tiempoAcumulado -= 0.02;
+  }
+
+  for (let i = 0; i < 8; i++) {
+    let anguloBase = TWO_PI / 8 * i;
+    let anguloAnimado = anguloBase + (modoCirculo * tiempoAcumulado);
+
+    let xPlano = map(i, 0, 7, -200, 200);
+    let xCirc = cos(anguloAnimado) * radio;
+    let yCirc = sin(anguloAnimado) * radio;
+
+    let x = lerp(xPlano, xCirc, modoCirculo);
+    let y = lerp(0, yCirc, modoCirculo);
+
+    stroke(0);
+    fill(cinta[i] ? cinta[i] : 255);
+    rectMode(CENTER);
+    square(x, y, 45, 5);
+    
+    if (i === posActual && modoCirculo === 0) {
+      fill(0);
+      triangle(x, y-40, x-5, y-50, x+5, y-50);
+    }
+  }
+
+  resetMatrix();
+  fill(0);
+  textSize(12);
+  text("S: Saltar | C: Círculo | P: PAUSA", width/2, height - 20);
+  
+  textSize(16);
+  if (pausado) fill(255, 0, 0), text("PAUSA", width/2, 25);
+  
+  fill(0);
+  if(colorIndex < colores.length) {
+     text("Siguiente color: " + nombres[colorIndex], width/2, 60);
+  } else {
+     text("¡Cinta completa!", width/2, 60);
+  }
+}
+
+function keyPressed() {
+  if (key === 's' || key === 'S') {
+    if (colorIndex < colores.length) {
+      cinta[posActual] = colores[colorIndex];
+      colorIndex++;
+      if (colorIndex < colores.length) {
+        let saltosDados = 0;
+        while (saltosDados < 3) {
+          posActual = (posActual + 1) % 8;
+          if (cinta[posActual] === null) saltosDados++;
+        }
+      }
+    }
+  }
+  
+  if (key === 'c' || key === 'C') {
+    modoCirculo = modoCirculo === 0 ? 1 : 0;
+  }
+
+ 
+  if (key === 'p' || key === 'P') {
+    pausado = !pausado; 
+  }
+}
+    </script>
+</body>
+</html>
